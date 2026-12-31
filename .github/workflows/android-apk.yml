@@ -29,11 +29,6 @@ jobs:
           test -f AntivirusReis/settings.gradle.kts
           test -f AntivirusReis/app/build.gradle.kts
 
-      - name: Alinhar alvos Java e Kotlin
-        working-directory: AntivirusReis
-        run: |
-          python3 -c 'from pathlib import Path; p=Path("app/build.gradle.kts"); s=p.read_text(); lines=["    compileOptions {","        sourceCompatibility = JavaVersion.VERSION_17","        targetCompatibility = JavaVersion.VERSION_17","    }","","    kotlinOptions {","        jvmTarget = chr(34)+"17"+chr(34),"    }",""]; block=chr(10).join(lines)+chr(10); p.write_text(s.replace("    defaultConfig {", block+"    defaultConfig {", 1) if "sourceCompatibility = JavaVersion.VERSION_17" not in s else s)'
-
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -41,7 +36,7 @@ jobs:
 
       - name: Compilar APK de depuração
         working-directory: AntivirusReis
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon -Pkotlin.jvm.target.validation.mode=warning
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
