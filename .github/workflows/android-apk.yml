@@ -29,6 +29,29 @@ jobs:
           test -f AntivirusReis/settings.gradle.kts
           test -f AntivirusReis/app/build.gradle.kts
 
+      - name: Alinhar alvos Java e Kotlin
+        working-directory: AntivirusReis
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          needle = '    defaultConfig {'
+          block = '''    compileOptions {
+            sourceCompatibility = JavaVersion.VERSION_17
+            targetCompatibility = JavaVersion.VERSION_17
+        }
+
+        kotlinOptions {
+            jvmTarget = "17"
+        }
+
+'''
+          if "sourceCompatibility = JavaVersion.VERSION_17" not in s:
+              s = s.replace(needle, block + needle, 1)
+              p.write_text(s)
+          PY
+
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
