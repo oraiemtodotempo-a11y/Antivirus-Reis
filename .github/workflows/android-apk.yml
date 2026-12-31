@@ -1,0 +1,47 @@
+name: Compilar Antivírus Reis
+
+on:
+  push:
+    paths:
+      - "AntivirusReis-0.13.0-cloud-build.zip"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extrair projeto Android
+        run: |
+          unzip -q AntivirusReis-0.13.0-cloud-build.zip -d .
+          test -f AntivirusReis/settings.gradle.kts
+          test -f AntivirusReis/app/build.gradle.kts
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compilar APK de depuração
+        working-directory: AntivirusReis
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Antivirus-Reis-debug-apk
+          path: AntivirusReis/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
