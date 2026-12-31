@@ -32,7 +32,7 @@ jobs:
       - name: Alinhar alvos Java e Kotlin
         working-directory: AntivirusReis
         run: |
-          python3 -c 'from pathlib import Path; p=Path("app/build.gradle.kts"); s=p.read_text(); block="    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }\\n\\n    kotlinOptions {\\n        jvmTarget = \\"17\\"\\n    }\\n\\n"; p.write_text(s.replace("    defaultConfig {", block + "    defaultConfig {", 1) if "sourceCompatibility = JavaVersion.VERSION_17" not in s else s)'
+          python3 -c 'from pathlib import Path; p=Path("app/build.gradle.kts"); s=p.read_text(); lines=["    compileOptions {","        sourceCompatibility = JavaVersion.VERSION_17","        targetCompatibility = JavaVersion.VERSION_17","    }","","    kotlinOptions {","        jvmTarget = chr(34)+"17"+chr(34),"    }",""]; block=chr(10).join(lines)+chr(10); p.write_text(s.replace("    defaultConfig {", block+"    defaultConfig {", 1) if "sourceCompatibility = JavaVersion.VERSION_17" not in s else s)'
 
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
